@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import type { Game } from '../lib/types'
-import { GAME_CONFIG } from '../lib/types'
 import { buildNatalChart, type NatalChart } from '../lib/astrology'
 import { generateAstrologyPick } from '../lib/astroLucky'
 
@@ -27,26 +26,20 @@ async function geocodeCity(query: string): Promise<{ lat: number; lng: number } 
   }
 }
 
-function Ball({ num, color }: { num: number; color: string }) {
-  return (
-    <div className={`${color} rounded-full w-10 h-10 flex items-center justify-center font-bold text-white text-base shadow-lg`}>
-      {num}
-    </div>
-  )
+function Ball({ num, bonus = false }: { num: number; bonus?: boolean }) {
+  return <div className={`ball${bonus ? ' ball--bonus' : ''}`}>{num}</div>
 }
 
 function ChartBadge({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col items-center gap-0.5">
       <span className="text-xs text-gray-300">{label}</span>
-      <span className="text-sm font-bold text-purple-300">{value}</span>
+      <span className="text-sm font-bold" style={{ color: 'var(--mystic)' }}>{value}</span>
     </div>
   )
 }
 
 export default function AstrologyPick({ game }: Props) {
-  const cfg = GAME_CONFIG[game]
-  const [open, setOpen] = useState(false)
   const [birthDate, setBirthDate] = useState('')
   const [birthTime, setBirthTime] = useState('')
   const [cityState, setCityState] = useState('')
@@ -88,127 +81,109 @@ export default function AstrologyPick({ game }: Props) {
   const moon = chart?.planets.find(p => p.name === 'Moon')
 
   return (
-    <div className="px-4 pb-8">
-      <div className="bg-gray-900 rounded-xl p-4 overflow-hidden">
-        <button
-          onClick={() => setOpen(o => !o)}
-          className="w-full flex items-center justify-between text-left"
-        >
-          <h3 className="text-sm font-semibold text-indigo-400 underline underline-offset-2">Astrology Luck Calculator</h3>
-          <span className={`text-gray-400 text-xl leading-none transition-transform duration-200 ${open ? 'rotate-0' : '-rotate-90'}`}>▾</span>
-        </button>
-        <p className="text-xs text-gray-400 mt-1">No personal data is collected or shared with anyone.</p>
+    <section className="panel panel--mystic">
+      <h2 className="panel-title panel-title--mystic">
+        <span className="dot" />
+        Astrology Luck Calculator
+      </h2>
+      <p className="privacy-note mb-3">No personal data is collected or shared.</p>
 
-        {open && (
-          <>
-            <p className="text-xs text-gray-300 mt-3 mb-4">
-              Generate a pick from your natal chart and today's planetary transits.
-            </p>
+      <p className="text-xs text-gray-300 mb-4">
+        Generate a pick from your natal chart and today's planetary transits.
+      </p>
 
-            <div className="flex flex-col gap-3 mb-4">
-              <div>
-                <label className="block text-xs text-gray-200 mb-1">Date of Birth <span className="text-purple-400">*</span></label>
-                <div className="relative">
-                  <input
-                    type="date"
-                    value={birthDate}
-                    onChange={e => setBirthDate(e.target.value)}
-                    onFocus={e => e.target.select()}
-                    className="w-full bg-gray-800 text-white text-sm rounded-lg px-3 py-2 border border-gray-700 focus:outline-none focus:border-purple-500 pr-8"
-                  />
-                  {birthDate && (
-                    <button
-                      onClick={() => setBirthDate('')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-300 hover:text-white text-[12px] leading-none"
-                      aria-label="Clear date"
-                    >×</button>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs text-gray-200 mb-1">
-                  Birth Time <span className="text-gray-400">(optional — enables rising sign)</span>
-                </label>
-                <div className="relative">
-                  <input
-                    type="time"
-                    value={birthTime}
-                    onChange={e => setBirthTime(e.target.value)}
-                    onFocus={e => e.target.select()}
-                    className="w-full bg-gray-800 text-white text-sm rounded-lg px-3 py-2 border border-gray-700 focus:outline-none focus:border-purple-500 pr-8"
-                  />
-                  {birthTime && (
-                    <button
-                      onClick={() => setBirthTime('')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-300 hover:text-white text-[12px] leading-none"
-                      aria-label="Clear time"
-                    >×</button>
-                  )}
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs text-gray-200 mb-1">
-                  Birth City / State <span className="text-gray-400">(optional — for rising sign accuracy)</span>
-                </label>
-                <input
-                  type="text"
-                  value={cityState}
-                  onChange={e => setCityState(e.target.value)}
-                  placeholder="e.g. Boise, Idaho"
-                  className="w-full bg-gray-800 text-white text-sm rounded-lg px-3 py-2 placeholder-gray-600 border border-gray-700 focus:outline-none focus:border-purple-500"
-                />
-              </div>
-
-              {error && <p className="text-xs text-red-400">{error}</p>}
-
+      <div className="flex flex-col gap-3 mb-4">
+        <div>
+          <label className="field-label">Date of Birth <span style={{ color: 'var(--mystic)' }}>*</span></label>
+          <div className="relative">
+            <input
+              type="date"
+              value={birthDate}
+              onChange={e => setBirthDate(e.target.value)}
+              onFocus={e => e.target.select()}
+              className="input-base pr-8"
+            />
+            {birthDate && (
               <button
-                onClick={handleGenerate}
-                disabled={isLoading}
-                className="bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white text-sm font-medium py-2 rounded-lg transition-colors"
-              >
-                {isLoading ? 'Calculating...' : 'Generate My Pick'}
-              </button>
-            </div>
-
-            {chart && picks.length > 0 && (
-              <div className="border-t border-gray-800 pt-4 flex flex-col gap-4">
-                <div>
-                  <p className="text-xs text-gray-300 mb-2 uppercase tracking-widest">Your Natal Chart</p>
-                  <div className="grid grid-cols-2 gap-3">
-                    {sun && <ChartBadge label="Sun" value={sun.sign} />}
-                    {moon && <ChartBadge label="Moon" value={moon.sign} />}
-                    {chart.ascendant && <ChartBadge label="Rising" value={chart.ascendant.sign} />}
-                    <ChartBadge label="Moon Phase" value={chart.todayMoonPhaseName} />
-                  </div>
-                </div>
-
-                <div className="flex flex-col gap-3">
-                  {picks.map((pick, i) => (
-                    <div key={pick.index} className="flex flex-col items-center gap-2 bg-gray-800 rounded-lg py-3 px-2">
-                      <p className="text-xs text-gray-300 uppercase tracking-widest">Pick {i + 1}</p>
-                      <div className="flex flex-wrap justify-center gap-2">
-                        {pick.whites.map(n => (
-                          <Ball key={n} num={n} color="bg-gray-700" />
-                        ))}
-                        <Ball num={pick.bonus} color={cfg.bonusColor} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <button
-                  onClick={handleGenerateAnother}
-                  className="text-xs text-purple-400 hover:text-purple-300 underline underline-offset-2 transition-colors text-center"
-                >
-                  Generate another
-                </button>
-              </div>
+                onClick={() => setBirthDate('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-300 hover:text-white text-[12px] leading-none"
+                aria-label="Clear date"
+              >×</button>
             )}
-          </>
-        )}
+          </div>
+        </div>
+
+        <div>
+          <label className="field-label">
+            Birth Time<span className="opt">(optional — enables rising sign)</span>
+          </label>
+          <div className="relative">
+            <input
+              type="time"
+              value={birthTime}
+              onChange={e => setBirthTime(e.target.value)}
+              onFocus={e => e.target.select()}
+              className="input-base pr-8"
+            />
+            {birthTime && (
+              <button
+                onClick={() => setBirthTime('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-300 hover:text-white text-[12px] leading-none"
+                aria-label="Clear time"
+              >×</button>
+            )}
+          </div>
+        </div>
+
+        <div>
+          <label className="field-label">
+            Birth City / State<span className="opt">(optional — for rising sign accuracy)</span>
+          </label>
+          <input
+            type="text"
+            value={cityState}
+            onChange={e => setCityState(e.target.value)}
+            placeholder="e.g. Boise, Idaho"
+            className="input-base"
+          />
+        </div>
+
+        {error && <p className="text-xs text-red-400">{error}</p>}
+
+        <button onClick={handleGenerate} disabled={isLoading} className="btn-mystic">
+          {isLoading ? 'Calculating...' : '✦ Generate My Pick'}
+        </button>
       </div>
-    </div>
+
+      {chart && picks.length > 0 && (
+        <div className="border-t border-white/10 pt-4 flex flex-col gap-4">
+          <div>
+            <p className="text-xs text-gray-300 mb-2 uppercase tracking-widest">Your Natal Chart</p>
+            <div className="grid grid-cols-2 gap-3">
+              {sun && <ChartBadge label="Sun" value={sun.sign} />}
+              {moon && <ChartBadge label="Moon" value={moon.sign} />}
+              {chart.ascendant && <ChartBadge label="Rising" value={chart.ascendant.sign} />}
+              <ChartBadge label="Moon Phase" value={chart.todayMoonPhaseName} />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            {picks.map((pick, i) => (
+              <div key={pick.index} className="flex flex-col items-center gap-2 bg-black/25 rounded-lg py-3 px-2">
+                <p className="text-xs text-gray-300 uppercase tracking-widest">Pick {i + 1}</p>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {pick.whites.map(n => <Ball key={n} num={n} />)}
+                  <Ball num={pick.bonus} bonus />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <button onClick={handleGenerateAnother} className="btn-ghost">
+            Generate another
+          </button>
+        </div>
+      )}
+    </section>
   )
 }
