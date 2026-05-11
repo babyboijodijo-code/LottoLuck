@@ -6,13 +6,10 @@ interface Props {
 export default function ErrorCard({ message, onRetry }: Props) {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen gap-4 px-4">
-      <div className="bg-red-950 border border-red-700 rounded-xl p-6 max-w-md w-full text-center">
-        <p className="text-red-400 font-semibold mb-2">Failed to load data</p>
+      <div className="panel max-w-md w-full text-center" style={{ borderColor: 'rgba(255, 60, 90, 0.3)' }}>
+        <p className="font-semibold mb-2" style={{ color: '#ff5070' }}>Failed to load data</p>
         <p className="text-gray-200 text-sm mb-4">{message}</p>
-        <button
-          onClick={onRetry}
-          className="bg-red-700 hover:bg-red-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition-colors"
-        >
+        <button onClick={onRetry} className="btn-game">
           Retry
         </button>
       </div>
