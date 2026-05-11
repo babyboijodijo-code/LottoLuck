@@ -6,7 +6,6 @@ interface Props {
   onGameChange: (g: Game) => void
 }
 
-// Powerball: Mon(1), Wed(3), Sat(6) — Mega Millions: Tue(2), Fri(5)
 const DRAW_DAYS: Record<Game, number[]> = {
   powerball: [1, 3, 6],
   megamillions: [2, 5],
@@ -27,32 +26,28 @@ function getNextDrawDate(game: Game): string {
   return next.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
-export default function Header({ activeGame, onGameChange }: Props) {
+export default function Hero({ activeGame, onGameChange }: Props) {
   return (
     <header className="flex flex-col items-center gap-4 py-6 px-4">
-      <h1 className="text-3xl font-bold tracking-tight text-white">
-        Lotto<span className="text-purple-400">Pulse</span>
+      <h1 className="logo-text">
+        Lotto<span className="logo-glow">Pulse</span>
       </h1>
       <div className="flex gap-2">
         {(['powerball', 'megamillions'] as Game[]).map(game => (
           <button
             key={game}
             onClick={() => onGameChange(game)}
-            className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
-              activeGame === game
-                ? `${GAME_CONFIG[game].tabColor} text-white`
-                : 'bg-gray-800 text-gray-200 hover:bg-gray-700'
-            }`}
+            className={`game-pill${activeGame === game ? ' is-active' : ''}`}
           >
             {GAME_CONFIG[game].label}
           </button>
         ))}
       </div>
-      <div className="flex gap-4 text-xs">
+      <div className="next-draw">
         {(['powerball', 'megamillions'] as Game[]).map(game => (
-          <div key={game} className="flex flex-col items-center gap-0.5 bg-black rounded-xl px-4 py-2">
-            <span className={game === 'powerball' ? 'text-red-700' : 'text-blue-400'}>{GAME_CONFIG[game].label}</span>
-            <span className="font-semibold text-white">{getNextDrawDate(game)}</span>
+          <div key={game} className="next-draw-item">
+            <span className={game === 'powerball' ? 'game-label-pb' : 'game-label-mm'}>{GAME_CONFIG[game].label}</span>
+            <span className="date">{getNextDrawDate(game)}</span>
           </div>
         ))}
       </div>
