@@ -2,22 +2,358 @@
 
 :root {
   color-scheme: dark;
+
+  /* Mystic accent — game-agnostic, used by Numerology + Astrology */
+  --mystic: #ff5cc8;
+  --mystic-2: #a02080;
+  --mystic-glow: rgba(255, 92, 200, 0.5);
+  --mystic-soft: rgba(255, 92, 200, 0.10);
+
+  /* Default game theme: Powerball (Nebula warm — pink-magenta) */
+  --game-c: #ff5070;
+  --game-c2: #ff20a8;
+  --game-glow: rgba(255, 80, 160, 0.55);
+  --game-soft: rgba(255, 80, 160, 0.10);
 }
 
-@keyframes gold-silver {
-  0%, 100% { color: #facc15; }
-  50%       { color: #4ade80; }
+[data-game="powerball"] {
+  --game-c: #ff5070;
+  --game-c2: #ff20a8;
+  --game-glow: rgba(255, 80, 160, 0.55);
+  --game-soft: rgba(255, 80, 160, 0.10);
 }
 
-.animate-gold-silver {
-  animation: gold-silver 5s ease-in-out infinite;
+[data-game="megamillions"] {
+  --game-c: #50a0ff;
+  --game-c2: #7a30ff;
+  --game-glow: rgba(120, 100, 255, 0.55);
+  --game-soft: rgba(120, 100, 255, 0.10);
 }
+
+/* ---------------- Galaxy backdrop ---------------- */
 
 body {
-  background-image: url('/space-bg.jpg');
-  background-size: cover;
-  background-position: center;
-  background-color: #0f0f1a;
-  color: #ffffff;
+  margin: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  background-color: #02000a;
+  color: #e8e6ff;
   min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse 1200px 800px at 20% 0%, rgba(80, 30, 160, 0.35) 0%, transparent 60%),
+    radial-gradient(ellipse 1000px 700px at 80% 30%, rgba(20, 60, 180, 0.28) 0%, transparent 55%),
+    radial-gradient(ellipse 900px 600px at 50% 100%, rgba(180, 30, 110, 0.18) 0%, transparent 60%);
+  background-attachment: fixed;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, white 100%, transparent),
+    radial-gradient(1px 1px at 28% 62%, rgba(255,255,255,0.7) 100%, transparent),
+    radial-gradient(1px 1px at 47% 9%, rgba(255,255,255,0.6) 100%, transparent),
+    radial-gradient(1px 1px at 64% 41%, white 100%, transparent),
+    radial-gradient(1px 1px at 78% 78%, rgba(255,255,255,0.7) 100%, transparent),
+    radial-gradient(1px 1px at 88% 22%, rgba(255,255,255,0.5) 100%, transparent),
+    radial-gradient(1.5px 1.5px at 35% 84%, white 100%, transparent),
+    radial-gradient(1px 1px at 7% 70%, rgba(255,255,255,0.6) 100%, transparent),
+    radial-gradient(1.5px 1.5px at 92% 55%, white 100%, transparent),
+    radial-gradient(1px 1px at 55% 28%, rgba(255,255,255,0.5) 100%, transparent);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------------- Logo ---------------- */
+
+.logo-text {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.logo-text .logo-glow {
+  background: linear-gradient(135deg, var(--game-c) 0%, color-mix(in oklab, var(--game-c) 50%, white) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px var(--game-glow);
+}
+
+/* ---------------- Game pills ---------------- */
+
+.game-pill {
+  padding: 8px 22px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #c8c0f0;
+}
+
+.game-pill:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.game-pill.is-active {
+  background: linear-gradient(135deg, var(--game-c) 0%, var(--game-c2) 100%);
+  color: white;
+  border-color: var(--game-c);
+  box-shadow: 0 0 24px var(--game-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.6);
+}
+
+/* ---------------- Deck tabs ---------------- */
+
+.deck-tab {
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.03);
+  color: #b8b0e0;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.deck-tab:hover {
+  border-color: rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
+}
+
+.deck-tab.is-active {
+  background: linear-gradient(135deg, var(--game-c) 0%, var(--game-c2) 100%);
+  color: white;
+  border-color: var(--game-c);
+  box-shadow: 0 0 18px var(--game-glow);
+}
+
+/* ---------------- Panels ---------------- */
+
+.panel {
+  background: rgba(15, 8, 38, 0.55);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--game-soft);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 0 16px var(--game-soft);
+}
+
+.panel--mystic {
+  border-color: var(--mystic-soft);
+  box-shadow: 0 0 16px var(--mystic-soft);
+}
+
+.panel-title {
+  font-size: 10px;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  margin: 0 0 12px 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--game-c);
+}
+
+.panel-title--mystic {
+  color: var(--mystic);
+}
+
+.panel-title .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---------------- Number balls ---------------- */
+
+.ball {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #d8d0f0 35%, #6b5fa0 100%);
+  color: #1a0a30;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+}
+
+.ball--bonus {
+  background: radial-gradient(circle at 30% 30%, color-mix(in oklab, var(--game-c) 30%, white) 0%, var(--game-c) 50%, var(--game-c2) 100%);
+  color: white;
+  box-shadow: 0 4px 16px var(--game-glow), inset 0 -3px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------------- Buttons ---------------- */
+
+.btn-game {
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--game-c) 0%, var(--game-c2) 100%);
+  color: white;
+  box-shadow: 0 0 16px var(--game-glow);
+  transition: all 0.25s ease;
+}
+
+.btn-game:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 24px var(--game-glow);
+}
+
+.btn-game:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-mystic {
+  padding: 10px;
+  width: 100%;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--mystic) 0%, var(--mystic-2) 100%);
+  color: white;
+  box-shadow: 0 0 20px var(--mystic-glow);
+  transition: all 0.25s ease;
+}
+
+.btn-mystic:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 28px var(--mystic-glow);
+}
+
+.btn-mystic:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 0;
+  color: var(--mystic);
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.btn-ghost:hover {
+  color: color-mix(in oklab, var(--mystic) 70%, white);
+}
+
+/* ---------------- Inputs ---------------- */
+
+.input-base {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  transition: all 0.25s ease;
+  font-family: inherit;
+}
+
+.input-base::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.input-base:focus {
+  outline: none;
+  border-color: var(--mystic);
+  box-shadow: 0 0 12px var(--mystic-glow);
+}
+
+.field-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 4px;
+}
+
+.field-label .opt {
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 9px;
+  margin-left: 4px;
+}
+
+.privacy-note {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.45);
+  font-style: italic;
+  margin: 6px 0 0 0;
+}
+
+/* ---------------- Deck shell (active deck wrapper) ---------------- */
+
+.deck-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.next-draw {
+  display: flex;
+  gap: 8px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.next-draw-item {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px 12px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+}
+
+.next-draw-item .game-label-pb {
+  color: #ff5070;
+}
+
+.next-draw-item .game-label-mm {
+  color: #50a0ff;
+}
+
+.next-draw-item .date {
+  color: white;
+  font-weight: 600;
+  font-size: 11px;
 }
