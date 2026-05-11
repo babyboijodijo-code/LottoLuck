@@ -10,20 +10,16 @@ interface Props {
 export default function ModeToggle({ game, mode, onModeChange }: Props) {
   const bonusLabel = GAME_CONFIG[game].bonusLabel
   return (
-    <div className="flex gap-1 bg-gray-900 rounded-lg p-1 w-fit mx-auto">
+    <div className="flex gap-2 justify-center">
       <button
         onClick={() => onModeChange('full')}
-        className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
-          mode === 'full' ? 'bg-purple-600 text-white' : 'text-gray-200 hover:text-white'
-        }`}
+        className={`game-pill${mode === 'full' ? ' is-active' : ''}`}
       >
         Full Pick
       </button>
       <button
         onClick={() => onModeChange('bonus')}
-        className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
-          mode === 'bonus' ? 'bg-purple-600 text-white' : 'text-gray-200 hover:text-white'
-        }`}
+        className={`game-pill${mode === 'bonus' ? ' is-active' : ''}`}
       >
         {bonusLabel} Only
       </button>
