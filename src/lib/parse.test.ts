@@ -62,6 +62,7 @@ describe('parseApiRow', () => {
       bonus: 12,
       game: 'powerball',
       era: 'current',
+      multiplier: 2,
     })
   })
 
