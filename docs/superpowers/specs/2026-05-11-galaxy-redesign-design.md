@@ -18,7 +18,7 @@ Replace the current stack-of-collapsed-accordions UI with a clean, futuristic, d
 ```
 ┌──────────────────────────────────────────────────┐
 │  HERO                                            │
-│  ─ Logo "LottoLuck" (gradient + glow)            │
+│  ─ Logo "LottoPulse" (gradient + glow)           │
 │  ─ Game pills:  [Powerball]  [Mega Millions]     │
 │  ─ Next-draw chips                               │
 ├──────────────────────────────────────────────────┤
@@ -90,7 +90,7 @@ Applied to `<body>` (or top-level wrapper):
   ```
 - **Starfield:** `body::before` with ~10 single-pixel radial-gradient dots at fixed positions for static stars. No animation, no images.
 
-The existing hero image (`hero.png` etc. inside `assets/`) is not used — the hero is purely typographic over the cosmic backdrop. (The image can stay in `assets/` for now; we don't delete it.)
+The existing hero image (`hero.png` etc. inside `assets/`) is not used by the new hero — it's purely typographic over the cosmic backdrop. The asset stays on disk so we can put it back into the design later if we want to.
 
 ## Component Styling — Subtle Glow
 
@@ -210,13 +210,11 @@ Per project CLAUDE.md instructions, before claiming UI work complete:
 ## Out of Scope
 
 - New features (no new pick generators, no new analysis signals, no new data sources)
-- Renaming "LottoPulse" → "LottoLuck" anywhere it still says LottoPulse (logo word change is part of this redesign; deeper rename like package.json `name` field is separate)
+- Renaming the app (logo stays "LottoPulse")
 - Mobile/responsive deep-tuning beyond what the existing code already handles (max-w-2xl, flex wrap)
 - Accessibility audit beyond keeping current keyboard/focus behavior intact (form fields, buttons remain focusable)
-- Replacing the existing `hero.png` asset
+- Replacing or removing the existing `hero.png` asset (stays on disk for possible future use)
 
-## Risks / Open Questions
+## Risks
 
 - **Tailwind v4 + custom CSS interaction.** The new `--game-*` variables and base classes go into `index.css`. Tailwind v4 uses `@import "tailwindcss"`; custom layers should slot in cleanly via `@layer components` if needed. To verify during implementation.
-- **Logo word.** Current `Header.tsx` says "Lotto**Pulse**". The new `Hero.tsx` will say "Lotto**Luck**" (matching the repo name and mockups). If you want to keep "Pulse", flag now.
-- **`hero.png` use.** The current asset is referenced in the leftover Vite-template `src/App.tsx` (which is unmounted), not in the actual `src/components/App.tsx`. The new design doesn't need it. We'll leave it on disk; can delete in a follow-up if confirmed unused.
