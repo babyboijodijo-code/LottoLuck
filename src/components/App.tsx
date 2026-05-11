@@ -4,8 +4,9 @@ import mmCsv from '../data/megamillions-1996-2001.csv?raw'
 import { parseCsv, parseApiRow, mergeAndDedup } from '../lib/parse'
 import { saveToCache, loadFromCache, isCacheValid } from '../lib/cache'
 import { analyze } from '../lib/analysis'
-import type { Game, Mode, GameData, CachedAppData, AnalysisResult } from '../lib/types'
-import Header from './Header'
+import type { Game, Mode, DeckId, GameData, CachedAppData, AnalysisResult } from '../lib/types'
+import Hero from './Hero'
+import DeckTabs from './DeckTabs'
 import ModeToggle from './ModeToggle'
 import SuggestedPick from './SuggestedPick'
 import AnalysisPanels from './AnalysisPanels'
@@ -13,6 +14,7 @@ import BonusBallChart from './BonusBallChart'
 import NumerologyPick from './NumerologyPick'
 import AstrologyPick from './AstrologyPick'
 import DrawLookup from './DrawLookup'
+import ScoringKey from './ScoringKey'
 import LoadingScreen from './LoadingScreen'
 import ErrorCard from './ErrorCard'
 
@@ -46,6 +48,7 @@ export default function App() {
   const [appState, setAppState] = useState<AppState>({ status: 'loading' })
   const [activeGame, setActiveGame] = useState<Game>('powerball')
   const [mode, setMode] = useState<Mode>('full')
+  const [activeDeck, setActiveDeck] = useState<DeckId>('numbers')
 
   const load = useCallback(async () => {
     setAppState({ status: 'loading' })
@@ -71,30 +74,57 @@ export default function App() {
     setMode('full')
   }
 
-  if (appState.status === 'loading') return <LoadingScreen />
-  if (appState.status === 'error') return <ErrorCard message={appState.message} onRetry={load} />
+  if (appState.status === 'loading') {
+    return (
+      <div data-game={activeGame}>
+        <LoadingScreen />
+      </div>
+    )
+  }
+  if (appState.status === 'error') {
+    return (
+      <div data-game={activeGame}>
+        <ErrorCard message={appState.message} onRetry={load} />
+      </div>
+    )
+  }
 
   const gameData = activeGame === 'powerball' ? appState.pb : appState.mm
   const result: AnalysisResult = analyze(gameData.currentEraDraws, activeGame)
 
   return (
-    <div className="max-w-2xl mx-auto">
-      <Header activeGame={activeGame} onGameChange={handleGameChange} />
-      <div className="px-4 mb-4">
-        <ModeToggle game={activeGame} mode={mode} onModeChange={setMode} />
-      </div>
-      <SuggestedPick game={activeGame} mode={mode} result={result} />
-      <DrawLookup game={activeGame} draws={gameData.draws} />
-      <NumerologyPick game={activeGame} />
-      <AstrologyPick game={activeGame} />
-      <div className="px-4 mb-4">
-        <BonusBallChart game={activeGame} scores={result.bonusScores} />
-      </div>
-      <AnalysisPanels game={activeGame} mode={mode} result={result} />
-      <footer className="pb-6 flex justify-center">
-        <div className="bg-black rounded-xl px-4 py-3 flex flex-col gap-1 text-center text-xs">
-          <span className="text-pink-400">{gameData.currentEraDraws.length} current-era draws analysed · data via NY Open Data</span>
-          <span className="text-orange-400">For entertainment purposes only.</span>
+    <div data-game={activeGame} className="max-w-2xl mx-auto pb-10">
+      <Hero activeGame={activeGame} onGameChange={handleGameChange} />
+      <DeckTabs activeDeck={activeDeck} onChange={setActiveDeck} />
+
+      {activeDeck === 'numbers' && (
+        <div className="deck-shell">
+          <ModeToggle game={activeGame} mode={mode} onModeChange={setMode} />
+          <SuggestedPick game={activeGame} mode={mode} result={result} />
+          <BonusBallChart game={activeGame} scores={result.bonusScores} />
+          <AnalysisPanels game={activeGame} mode={mode} result={result} />
+        </div>
+      )}
+
+      {activeDeck === 'stars' && (
+        <div className="deck-shell">
+          <NumerologyPick game={activeGame} />
+          <AstrologyPick game={activeGame} />
+        </div>
+      )}
+
+      {activeDeck === 'lookup' && (
+        <div className="deck-shell">
+          <DrawLookup game={activeGame} draws={gameData.draws} />
+        </div>
+      )}
+
+      <ScoringKey />
+
+      <footer className="pb-6 mt-6 flex justify-center px-4">
+        <div className="bg-black/40 border border-white/10 rounded-xl px-4 py-3 flex flex-col gap-1 text-center text-xs">
+          <span style={{ color: 'var(--game-c)' }}>{gameData.currentEraDraws.length} current-era draws analysed · data via NY Open Data</span>
+          <span className="text-orange-300/80">For entertainment purposes only.</span>
         </div>
       </footer>
     </div>
