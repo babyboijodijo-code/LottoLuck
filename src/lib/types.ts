@@ -1,6 +1,7 @@
 export type Game = 'powerball' | 'megamillions'
 export type Mode = 'full' | 'bonus'
 export type Era = 'current' | 'legacy'
+export type DeckId = 'numbers' | 'stars' | 'lookup'
 
 export interface Draw {
   date: string      // 'YYYY-MM-DD'
